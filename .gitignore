@@ -1,0 +1,112 @@
+# Capacitor Build Manager - .gitignore
+
+# Build configuration (optional - remove this line to share config with team)
+.capacitor-build-config.json
+
+# OS Files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+*.sublime-project
+*.sublime-workspace
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+.npm
+.eslintcache
+.node_repl_history
+*.tgz
+.yarn-integrity
+
+# Build outputs
+dist/
+build/
+www/
+*.log
+
+# Capacitor
+.capacitor/
+capacitor.config.json.bak
+
+# iOS
+ios/App/Pods/
+ios/App/build/
+ios/App/App.xcworkspace/xcuserdata/
+ios/App/*.xcodeproj/xcuserdata/
+ios/App/*.xcworkspace/xcshareddata/
+*.ipa
+*.dSYM.zip
+*.dSYM
+DerivedData/
+
+# Android
+android/app/build/
+android/.gradle/
+android/local.properties
+android/.idea/
+android/build/
+*.apk
+*.aab
+android/app/release/
+android/app/debug/
+
+# Temporary files
+*.tmp
+*.temp
+.cache/
+.temp/
+
+# Electron build artifacts (if using Electron version)
+dist-electron/
+out/
+release/
+
+# Executable builds
+executables/
+*.exe
+*.app
+*.dmg
+*.AppImage
+*.deb
+*.rpm
+
+# Package manager locks (optional - some teams commit these)
+# package-lock.json
+# yarn.lock
+# pnpm-lock.yaml
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Testing
+coverage/
+.nyc_output/
+*.lcov
+
+# Logs
+logs/
+*.log
+
+# Build hooks output
+.capacitor-hooks/*.log

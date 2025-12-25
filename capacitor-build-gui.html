@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Capacitor Build Manager</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --bg-primary: #0a0e27;
+            --bg-secondary: #151b3d;
+            --bg-tertiary: #1e2749;
+            --accent-primary: #00d4ff;
+            --accent-secondary: #7c3aed;
+            --accent-gradient: linear-gradient(135deg, #00d4ff 0%, #7c3aed 100%);
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --ios-color: #007aff;
+            --android-color: #3ddc84;
+            --web-color: #ff6d00;
+        }
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* Animated background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(124, 58, 237, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(0, 212, 255, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(124, 58, 237, 0.1) 0%, transparent 30%);
+            animation: drift 20s ease-in-out infinite;
+            z-index: 0;
+        }
+        
+        @keyframes drift {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(5%, -5%) rotate(3deg); }
+            66% { transform: translate(-3%, 3%) rotate(-3deg); }
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeInDown 0.6s ease-out;
+        }
+        
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: var(--accent-gradient);
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            box-shadow: 0 20px 60px rgba(0, 212, 255, 0.3);
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .logo::before {
+            content: '⚡';
+            font-size: 2.5rem;
+        }
+        
+        h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+        
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+        
+        /* Main grid */
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Cards */
+        .card {
+            background: var(--bg-secondary);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.6s ease-out backwards;
+        }
+        
+        .card:hover {
+            border-color: rgba(0, 212, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 20px 60px rgba(0, 212, 255, 0.1);
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--bg-tertiary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            flex: 1;
+        }
+        
+        /* Platform selection */
+        .platform-grid {
+            display: grid;
+            gap: 1rem;
+        }
+        
+        .platform-option {
+            position: relative;
+        }
+        
+        .platform-option input[type="checkbox"] {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .platform-label {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.25rem;
+            background: var(--bg-tertiary);
+            border: 2px solid transparent;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .platform-label::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--accent-gradient);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 0;
+        }
+        
+        .platform-option input[type="checkbox"]:checked + .platform-label {
+            border-color: var(--accent-primary);
+        }
+        
+        .platform-option input[type="checkbox"]:checked + .platform-label::before {
+            opacity: 0.1;
+        }
+        
+        .platform-checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--text-muted);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .platform-option input[type="checkbox"]:checked + .platform-label .platform-checkbox {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+        }
+        
+        .platform-checkbox::after {
+            content: '✓';
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            opacity: 0;
+            transform: scale(0);
+            transition: all 0.2s ease;
+        }
+        
+        .platform-option input[type="checkbox"]:checked + .platform-label .platform-checkbox::after {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        .platform-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .platform-info {
+            flex: 1;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .platform-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .platform-desc {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        
+        /* Config section */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 1rem;
+            background: var(--bg-tertiary);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+        
+        input[type="text"]:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            background: var(--bg-secondary);
+            box-shadow: 0 0 0 4px rgba(0, 212, 255, 0.1);
+        }
+        
+        /* Toggle switch */
+        .toggle-group {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .toggle-label {
+            flex: 1;
+            font-weight: 600;
+            color: var(--text-primary);
+            text-transform: none;
+            letter-spacing: 0;
+            font-size: 1rem;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            width: 56px;
+            height: 32px;
+            flex-shrink: 0;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--bg-tertiary);
+            border: 2px solid var(--text-muted);
+            transition: 0.3s;
+            border-radius: 32px;
+        }
+        
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 4px;
+            bottom: 4px;
+            background: white;
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+        
+        .toggle-switch input:checked + .toggle-slider {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+        }
+        
+        .toggle-switch input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+        
+        /* Buttons */
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        
+        button {
+            flex: 1;
+            padding: 1.25rem 2rem;
+            border: none;
+            border-radius: 16px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-primary {
+            background: var(--accent-gradient);
+            color: white;
+            box-shadow: 0 10px 40px rgba(0, 212, 255, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 50px rgba(0, 212, 255, 0.4);
+        }
+        
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+        
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .btn-secondary:hover {
+            border-color: var(--accent-primary);
+            background: var(--bg-secondary);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        /* Console output */
+        .console-card {
+            grid-column: 1 / -1;
+            max-height: 400px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .console-output {
+            background: #000000;
+            border-radius: 16px;
+            padding: 1.5rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid rgba(0, 212, 255, 0.2);
+        }
+        
+        .console-output::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .console-output::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+        }
+        
+        .console-output::-webkit-scrollbar-thumb {
+            background: var(--accent-primary);
+            border-radius: 4px;
+        }
+        
+        .console-line {
+            margin-bottom: 0.5rem;
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        .console-line.info { color: var(--accent-primary); }
+        .console-line.success { color: var(--success); }
+        .console-line.warning { color: var(--warning); }
+        .console-line.error { color: var(--error); }
+        
+        /* Status badges */
+        .status-badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        
+        .status-badge.idle {
+            background: rgba(100, 116, 139, 0.2);
+            color: var(--text-secondary);
+        }
+        
+        .status-badge.building {
+            background: rgba(0, 212, 255, 0.2);
+            color: var(--accent-primary);
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        .status-badge.success {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+        
+        .status-badge.error {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--error);
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        
+        /* Animations */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .card:nth-child(1) { animation-delay: 0.1s; }
+        .card:nth-child(2) { animation-delay: 0.2s; }
+        .card:nth-child(3) { animation-delay: 0.3s; }
+        
+        /* Loading spinner */
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-left: 0.5rem;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        
+        .footer a {
+            color: var(--accent-primary);
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo"></div>
+            <h1>Capacitor Build Manager</h1>
+            <p class="subtitle">Build, sync, and deploy your app with a single click</p>
+        </div>
+        
+        <div class="grid">
+            <!-- Platform Selection -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">📱</div>
+                    <h2 class="card-title">Target Platforms</h2>
+                </div>
+                
+                <div class="platform-grid">
+                    <div class="platform-option">
+                        <input type="checkbox" id="platform-ios" value="ios">
+                        <label for="platform-ios" class="platform-label">
+                            <div class="platform-checkbox"></div>
+                            <div class="platform-icon">🍎</div>
+                            <div class="platform-info">
+                                <div class="platform-name">iOS</div>
+                                <div class="platform-desc">Build for iPhone & iPad</div>
+                            </div>
+                        </label>
+                    </div>
+                    
+                    <div class="platform-option">
+                        <input type="checkbox" id="platform-android" value="android">
+                        <label for="platform-android" class="platform-label">
+                            <div class="platform-checkbox"></div>
+                            <div class="platform-icon">🤖</div>
+                            <div class="platform-info">
+                                <div class="platform-name">Android</div>
+                                <div class="platform-desc">Build for Android devices</div>
+                            </div>
+                        </label>
+                    </div>
+                    
+                    <div class="platform-option">
+                        <input type="checkbox" id="platform-web" value="web">
+                        <label for="platform-web" class="platform-label">
+                            <div class="platform-checkbox"></div>
+                            <div class="platform-icon">🌐</div>
+                            <div class="platform-info">
+                                <div class="platform-name">Web</div>
+                                <div class="platform-desc">Progressive Web App</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Configuration -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">⚙️</div>
+                    <h2 class="card-title">Configuration</h2>
+                </div>
+                
+                <div class="form-group">
+                    <label for="build-command">Build Command</label>
+                    <input type="text" id="build-command" value="npm run build" placeholder="npm run build">
+                </div>
+                
+                <div class="form-group">
+                    <div class="toggle-group">
+                        <label for="auto-open" class="toggle-label">Auto-open IDEs</label>
+                        <div class="toggle-switch">
+                            <input type="checkbox" id="auto-open">
+                            <span class="toggle-slider"></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <div class="toggle-group">
+                        <label for="save-config" class="toggle-label">Save Configuration</label>
+                        <div class="toggle-switch">
+                            <input type="checkbox" id="save-config" checked>
+                            <span class="toggle-slider"></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="button-group">
+                    <button class="btn-secondary" id="load-config-btn">Load Config</button>
+                </div>
+            </div>
+            
+            <!-- Build Actions -->
+            <div class="card" style="grid-column: 1 / -1;">
+                <div class="card-header">
+                    <div class="card-icon">🚀</div>
+                    <h2 class="card-title">Build Actions</h2>
+                    <span class="status-badge idle" id="status-badge">Ready</span>
+                </div>
+                
+                <div class="button-group">
+                    <button class="btn-primary" id="build-btn">
+                        <span id="build-btn-text">🔨 Build All Platforms</span>
+                    </button>
+                    <button class="btn-secondary" id="sync-btn">🔄 Sync Only</button>
+                    <button class="btn-secondary" id="clear-btn">🗑️ Clear Console</button>
+                </div>
+            </div>
+            
+            <!-- Console Output -->
+            <div class="card console-card">
+                <div class="card-header">
+                    <div class="card-icon">💻</div>
+                    <h2 class="card-title">Build Console</h2>
+                </div>
+                <div class="console-output" id="console"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>Capacitor Build Manager v2.0 | Made with ⚡ by JP</p>
+    </div>
+
+    <script>
+        // Configuration
+        const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+            ? `http://localhost:3333/api`
+            : '/api';
+        
+        // State management
+        const state = {
+            isBuilding: false,
+            config: null,
+            useLocalStorage: true // Fallback when server is not available
+        };
+        
+        // DOM elements
+        const elements = {
+            platformCheckboxes: {
+                ios: document.getElementById('platform-ios'),
+                android: document.getElementById('platform-android'),
+                web: document.getElementById('platform-web')
+            },
+            buildCommand: document.getElementById('build-command'),
+            autoOpen: document.getElementById('auto-open'),
+            saveConfig: document.getElementById('save-config'),
+            buildBtn: document.getElementById('build-btn'),
+            syncBtn: document.getElementById('sync-btn'),
+            clearBtn: document.getElementById('clear-btn'),
+            loadConfigBtn: document.getElementById('load-config-btn'),
+            console: document.getElementById('console'),
+            statusBadge: document.getElementById('status-badge'),
+            buildBtnText: document.getElementById('build-btn-text')
+        };
+        
+        // Console logging
+        function log(message, type = 'info') {
+            const line = document.createElement('div');
+            line.className = `console-line ${type}`;
+            
+            const timestamp = new Date().toLocaleTimeString();
+            line.textContent = `[${timestamp}] ${message}`;
+            
+            elements.console.appendChild(line);
+            elements.console.scrollTop = elements.console.scrollHeight;
+        }
+        
+        function clearConsole() {
+            elements.console.innerHTML = '';
+            log('Console cleared', 'info');
+        }
+        
+        // Status management
+        function setStatus(status, text) {
+            elements.statusBadge.className = `status-badge ${status}`;
+            elements.statusBadge.textContent = text;
+        }
+        
+        // Get selected platforms
+        function getSelectedPlatforms() {
+            const platforms = [];
+            if (elements.platformCheckboxes.ios.checked) platforms.push('ios');
+            if (elements.platformCheckboxes.android.checked) platforms.push('android');
+            if (elements.platformCheckboxes.web.checked) platforms.push('web');
+            return platforms;
+        }
+        
+        // Check if server is available
+        async function checkServer() {
+            try {
+                const response = await fetch(`${API_URL}/health`, { method: 'GET' });
+                const data = await response.json();
+                if (data.success) {
+                    state.useLocalStorage = false;
+                    log(`Connected to server v${data.version} (${data.platform})`, 'success');
+                    return true;
+                }
+            } catch (error) {
+                state.useLocalStorage = true;
+                log('Server not available - using demo mode', 'warning');
+            }
+            return false;
+        }
+        
+        // Load configuration from server or localStorage
+        async function loadConfig() {
+            if (!state.useLocalStorage) {
+                try {
+                    const response = await fetch(`${API_URL}/config`);
+                    const data = await response.json();
+                    
+                    if (data.success && data.config) {
+                        applyConfig(data.config);
+                        log('Configuration loaded from server', 'success');
+                        return true;
+                    }
+                } catch (error) {
+                    log(`Failed to load from server: ${error.message}`, 'warning');
+                }
+            }
+            
+            // Fallback to localStorage
+            try {
+                const configStr = localStorage.getItem('capacitor-build-config');
+                if (configStr) {
+                    const config = JSON.parse(configStr);
+                    applyConfig(config);
+                    log('Configuration loaded from local storage', 'success');
+                    return true;
+                }
+            } catch (error) {
+                log(`Failed to load config: ${error.message}`, 'error');
+            }
+            return false;
+        }
+        
+        // Apply configuration to UI
+        function applyConfig(config) {
+            state.config = config;
+            elements.platformCheckboxes.ios.checked = config.platforms.includes('ios');
+            elements.platformCheckboxes.android.checked = config.platforms.includes('android');
+            elements.platformCheckboxes.web.checked = config.platforms.includes('web');
+            elements.buildCommand.value = config.buildCommand || 'npm run build';
+            elements.autoOpen.checked = config.autoOpen || false;
+            log(`Platforms: ${config.platforms.join(', ')}`, 'info');
+        }
+        
+        // Save configuration to server or localStorage
+        async function saveConfig() {
+            if (!elements.saveConfig.checked) return;
+            
+            const config = {
+                platforms: getSelectedPlatforms(),
+                buildCommand: elements.buildCommand.value,
+                autoOpen: elements.autoOpen.checked,
+                lastUpdated: new Date().toISOString()
+            };
+            
+            if (!state.useLocalStorage) {
+                try {
+                    const response = await fetch(`${API_URL}/config`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(config)
+                    });
+                    const data = await response.json();
+                    if (data.success) {
+                        log('Configuration saved to server', 'success');
+                        return;
+                    }
+                } catch (error) {
+                    log(`Failed to save to server: ${error.message}`, 'warning');
+                }
+            }
+            
+            // Fallback to localStorage
+            try {
+                localStorage.setItem('capacitor-build-config', JSON.stringify(config));
+                log('Configuration saved to local storage', 'success');
+            } catch (error) {
+                log(`Failed to save config: ${error.message}`, 'error');
+            }
+        }
+        
+        // Execute build via server or demo mode
+        async function executeBuild() {
+            const platforms = getSelectedPlatforms();
+            
+            if (platforms.length === 0) {
+                log('No platforms selected!', 'error');
+                setStatus('error', 'Error');
+                return;
+            }
+            
+            state.isBuilding = true;
+            elements.buildBtn.disabled = true;
+            elements.syncBtn.disabled = true;
+            setStatus('building', 'Building...');
+            elements.buildBtnText.innerHTML = '⏳ Building... <span class="spinner"></span>';
+            
+            log('='.repeat(60), 'info');
+            log(`Starting build for: ${platforms.join(', ')}`, 'info');
+            log(`Build command: ${elements.buildCommand.value}`, 'info');
+            log('='.repeat(60), 'info');
+            
+            // Save configuration
+            await saveConfig();
+            
+            if (!state.useLocalStorage) {
+                // Real build via server
+                try {
+                    const response = await fetch(`${API_URL}/build`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            platforms,
+                            buildCommand: elements.buildCommand.value,
+                            autoOpen: elements.autoOpen.checked
+                        })
+                    });
+                    
+                    const reader = response.body.getReader();
+                    const decoder = new TextDecoder();
+                    
+                    while (true) {
+                        const { done, value } = await reader.read();
+                        if (done) break;
+                        
+                        const text = decoder.decode(value);
+                        const lines = text.split('\n').filter(line => line.startsWith('data: '));
+                        
+                        for (const line of lines) {
+                            const data = JSON.parse(line.substring(6));
+                            
+                            if (data.type === 'complete') {
+                                if (data.success) {
+                                    log('🎉 Build completed successfully!', 'success');
+                                    setStatus('success', 'Success');
+                                } else {
+                                    log(`Build failed: ${data.error || 'Unknown error'}`, 'error');
+                                    setStatus('error', 'Failed');
+                                }
+                            } else {
+                                log(data.message, data.type);
+                            }
+                        }
+                    }
+                } catch (error) {
+                    log(`Build error: ${error.message}`, 'error');
+                    setStatus('error', 'Failed');
+                }
+            } else {
+                // Demo mode
+                await executeDemoBuild(platforms);
+            }
+            
+            state.isBuilding = false;
+            elements.buildBtn.disabled = false;
+            elements.syncBtn.disabled = false;
+            elements.buildBtnText.textContent = '🔨 Build All Platforms';
+            
+            setTimeout(() => {
+                setStatus('idle', 'Ready');
+            }, 3000);
+        }
+        
+        // Demo build for when server is not available
+        async function executeDemoBuild(platforms) {
+            try {
+                log('Running in DEMO mode (server not connected)', 'warning');
+                log('Step 1/3: Running build command...', 'info');
+                await sleep(1500);
+                log('✓ Build completed successfully', 'success');
+                
+                for (const platform of platforms) {
+                    log('', 'info');
+                    log(`Processing ${platform.toUpperCase()}...`, 'info');
+                    await sleep(800);
+                    log(`  → Adding/updating ${platform} platform`, 'info');
+                    await sleep(800);
+                    log(`  → Syncing ${platform} platform`, 'info');
+                    await sleep(800);
+                    log(`  ✓ ${platform} is ready!`, 'success');
+                    
+                    if (elements.autoOpen.checked) {
+                        log(`  → Opening ${platform} IDE`, 'info');
+                    }
+                }
+                
+                log('', 'info');
+                log('='.repeat(60), 'success');
+                log('🎉 Demo build completed!', 'success');
+                log('Start the server to run real builds', 'warning');
+                log('='.repeat(60), 'success');
+                
+                setStatus('success', 'Demo Complete');
+            } catch (error) {
+                log(`Build failed: ${error.message}`, 'error');
+                setStatus('error', 'Failed');
+            }
+        }
+        
+        // Sync via server or demo mode
+        async function executeSync() {
+            const platforms = getSelectedPlatforms();
+            
+            if (platforms.length === 0) {
+                log('No platforms selected!', 'error');
+                return;
+            }
+            
+            state.isBuilding = true;
+            elements.syncBtn.disabled = true;
+            elements.buildBtn.disabled = true;
+            setStatus('building', 'Syncing...');
+            
+            log('Starting sync process...', 'info');
+            
+            if (!state.useLocalStorage) {
+                try {
+                    const response = await fetch(`${API_URL}/sync`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ platforms })
+                    });
+                    
+                    const reader = response.body.getReader();
+                    const decoder = new TextDecoder();
+                    
+                    while (true) {
+                        const { done, value } = await reader.read();
+                        if (done) break;
+                        
+                        const text = decoder.decode(value);
+                        const lines = text.split('\n').filter(line => line.startsWith('data: '));
+                        
+                        for (const line of lines) {
+                            const data = JSON.parse(line.substring(6));
+                            
+                            if (data.type === 'complete') {
+                                if (data.success) {
+                                    log('Sync completed!', 'success');
+                                    setStatus('success', 'Synced');
+                                } else {
+                                    log(`Sync failed: ${data.error}`, 'error');
+                                    setStatus('error', 'Failed');
+                                }
+                            } else {
+                                log(data.message, data.type);
+                            }
+                        }
+                    }
+                } catch (error) {
+                    log(`Sync error: ${error.message}`, 'error');
+                }
+            } else {
+                // Demo mode
+                for (const platform of platforms) {
+                    await sleep(500);
+                    log(`Syncing ${platform}...`, 'info');
+                    await sleep(500);
+                    log(`✓ ${platform} synced (demo)`, 'success');
+                }
+                log('Demo sync completed!', 'success');
+                setStatus('success', 'Demo Synced');
+            }
+            
+            state.isBuilding = false;
+            elements.syncBtn.disabled = false;
+            elements.buildBtn.disabled = false;
+            
+            setTimeout(() => {
+                setStatus('idle', 'Ready');
+            }, 2000);
+        }
+        
+        // Helper function
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+        
+        // Event listeners
+        elements.buildBtn.addEventListener('click', executeBuild);
+        elements.syncBtn.addEventListener('click', executeSync);
+        elements.clearBtn.addEventListener('click', clearConsole);
+        elements.loadConfigBtn.addEventListener('click', async () => {
+            if (await loadConfig()) {
+                log('Config loaded', 'success');
+            } else {
+                log('No saved configuration found', 'warning');
+            }
+        });
+        
+        // Auto-save on changes
+        Object.values(elements.platformCheckboxes).forEach(checkbox => {
+            checkbox.addEventListener('change', async () => {
+                if (elements.saveConfig.checked) {
+                    await saveConfig();
+                }
+            });
+        });
+        
+        elements.buildCommand.addEventListener('blur', async () => {
+            if (elements.saveConfig.checked) {
+                await saveConfig();
+            }
+        });
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', async () => {
+            log('Capacitor Build Manager initialized', 'success');
+            
+            // Check server connection
+            const serverAvailable = await checkServer();
+            
+            if (!serverAvailable) {
+                log('Running in demo mode - start server for real builds', 'warning');
+                log('Command: node capacitor-build-server.js', 'info');
+            }
+            
+            log('Select your platforms and click Build to get started', 'info');
+            
+            // Try to load saved config
+            if (await loadConfig()) {
+                log('Previous configuration restored', 'info');
+            }
+        });
+    </script>
+</body>
+</html>
